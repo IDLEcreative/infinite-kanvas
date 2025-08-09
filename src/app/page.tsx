@@ -92,7 +92,6 @@ import { SelectionBoxComponent } from "@/components/canvas/SelectionBox";
 import { MiniMap } from "@/components/canvas/MiniMap";
 import { ZoomControls } from "@/components/canvas/ZoomControls";
 import { MobileToolbar } from "@/components/canvas/MobileToolbar";
-import { PoweredByFalBadge } from "@/components/canvas/PoweredByFalBadge";
 import { CanvasContextMenu } from "@/components/canvas/CanvasContextMenu";
 import { useTheme } from "next-themes";
 import { VideoOverlays } from "@/components/canvas/VideoOverlays";
@@ -114,7 +113,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { GithubBadge } from "@/components/canvas/GithubBadge";
 import { GenerationsIndicator } from "@/components/generations-indicator";
 
 export default function OverlayPage() {
@@ -3570,9 +3568,6 @@ export default function OverlayPage() {
             setViewport={setViewport}
             canvasSize={canvasSize}
           />
-
-          <PoweredByFalBadge />
-          <GithubBadge />
 
           {/* Dimension display for selected images */}
           <DimensionDisplay
