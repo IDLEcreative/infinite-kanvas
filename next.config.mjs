@@ -10,9 +10,22 @@ const nextConfig = {
 
     return config;
   },
+  turbopack: {
+    resolveAlias: {
+      canvas: { browser: [] },
+      encoding: { browser: [] },
+    },
+  },
   images: {
-    domains: ["fal.ai", "storage.googleapis.com"],
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "fal.ai",
+      },
+      {
+        protocol: "https",
+        hostname: "storage.googleapis.com",
+      },
       {
         protocol: "https",
         hostname: "fal.media",
