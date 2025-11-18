@@ -81,6 +81,7 @@ import type {
 import {
   imageToCanvasElement,
   videoToCanvasElement,
+  isPointInRotatedRect,
 } from "@/utils/canvas-utils";
 import { checkOS } from "@/utils/os-utils";
 import { convertImageToVideo } from "@/utils/video-utils";
@@ -2705,14 +2706,14 @@ export default function OverlayPage() {
 
                       // Check if we clicked on an image (check in reverse order for top-most image)
                       const clickedImage = [...images].reverse().find((img) => {
-                        // Simple bounding box check
-                        // TODO: Could be improved to handle rotation
-                        return (
-                          canvasPoint.x >= img.x &&
-                          canvasPoint.x <= img.x + img.width &&
-                          canvasPoint.y >= img.y &&
-                          canvasPoint.y <= img.y + img.height
-                        );
+                        // Use proper rotated rectangle collision detection
+                        return isPointInRotatedRect(canvasPoint, {
+                          x: img.x,
+                          y: img.y,
+                          width: img.width,
+                          height: img.height,
+                          rotation: img.rotation,
+                        });
                       });
 
                       if (clickedImage) {
@@ -3939,6 +3940,7 @@ export default function OverlayPage() {
         viewport={viewport}
         hiddenVideoControlsIds={hiddenVideoControlsIds}
         setVideos={setVideos}
+        setSelectedIds={setSelectedIds}
       />
     </div>
   );

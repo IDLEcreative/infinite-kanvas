@@ -12,6 +12,7 @@ interface VideoOverlaysProps {
   };
   hiddenVideoControlsIds: Set<string>;
   setVideos: React.Dispatch<React.SetStateAction<PlacedVideo[]>>;
+  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
 export const VideoOverlays: React.FC<VideoOverlaysProps> = ({
@@ -20,6 +21,7 @@ export const VideoOverlays: React.FC<VideoOverlaysProps> = ({
   viewport,
   hiddenVideoControlsIds,
   setVideos,
+  setSelectedIds,
 }) => {
   // Keep track of video refs
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -90,13 +92,9 @@ export const VideoOverlays: React.FC<VideoOverlaysProps> = ({
             onContextMenu={(e) => {
               e.preventDefault();
 
-              // First, select the video if not already selected
+              // Select the video if not already selected
               if (!selectedIds.includes(video.id)) {
-                setVideos((prev) => {
-                  // This is a hack to trigger a re-render and selection update
-                  // We need to find a better way to update selectedIds from here
-                  return prev;
-                });
+                setSelectedIds([video.id]);
               }
 
               // Find the Konva stage and trigger a contextmenu event at this position
@@ -104,9 +102,6 @@ export const VideoOverlays: React.FC<VideoOverlaysProps> = ({
               if (konvaContainer) {
                 const canvas = konvaContainer.querySelector("canvas");
                 if (canvas) {
-                  // Calculate the position relative to the canvas
-                  const rect = canvas.getBoundingClientRect();
-
                   // Create a synthetic event that mimics a right-click on the Konva canvas
                   const event = new MouseEvent("contextmenu", {
                     bubbles: true,

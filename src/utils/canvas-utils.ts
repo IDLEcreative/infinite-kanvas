@@ -123,3 +123,56 @@ export const calculateBoundingBox = (
     height: maxY - minY,
   };
 };
+
+// Check if a point is inside a rotated rectangle
+export const isPointInRotatedRect = (
+  point: { x: number; y: number },
+  rect: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    rotation: number;
+  },
+): boolean => {
+  const { x, y, width, height, rotation } = rect;
+
+  // If no rotation, use simple bounding box check
+  if (!rotation || rotation === 0) {
+    return (
+      point.x >= x &&
+      point.x <= x + width &&
+      point.y >= y &&
+      point.y <= y + height
+    );
+  }
+
+  // Convert rotation from degrees to radians
+  const rad = (-rotation * Math.PI) / 180; // Negative for inverse rotation
+
+  // Translate point to rectangle's local coordinate system (origin at top-left)
+  const localX = point.x - x;
+  const localY = point.y - y;
+
+  // Rotate point by inverse rotation around top-left corner
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+
+  // Since Konva rotates around the center, we need to adjust
+  // First translate to center
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const relX = localX - centerX;
+  const relY = localY - centerY;
+
+  // Rotate around center
+  const rotatedX = relX * cos - relY * sin;
+  const rotatedY = relX * sin + relY * cos;
+
+  // Translate back
+  const finalX = rotatedX + centerX;
+  const finalY = rotatedY + centerY;
+
+  // Check if the rotated point is inside the unrotated rectangle
+  return finalX >= 0 && finalX <= width && finalY >= 0 && finalY <= height;
+};
