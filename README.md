@@ -2,13 +2,15 @@
 
 ![Infinite Kanvas](./public/og-img-compress.png)
 
-An infinite canvas image editor with AI transformations using fal.ai. Built with Next.js, React Konva, and tRPC.
+An infinite canvas image and video editor with AI transformations using fal.ai. Built with Next.js, React Konva, and tRPC.
 
 ## Features
 
 - Infinite canvas with pan/zoom
 - Drag & drop image upload
 - AI style transfer via Flux Kontext LoRA
+- Image-to-video and text-to-video generation
+- Video transformation and extension
 - Background removal and object isolation
 - Real-time streaming of AI results
 - Multi-selection and image manipulation
@@ -43,11 +45,21 @@ This allows users to upload large images that would otherwise be rejected by Ver
 
 The application implements a three-tier rate limiting system for users without API keys:
 
+**Image operations:**
 ```typescript
 const limiter = {
-  perMinute: createRateLimiter(5, "60 s"), // 10 requests per minute
-  perHour: createRateLimiter(15, "60 m"), // 30 requests per hour
-  perDay: createRateLimiter(50, "24 h"), // 100 requests per day
+  perMinute: createRateLimiter(5, "60 s"), // 5 requests per minute
+  perHour: createRateLimiter(15, "60 m"), // 15 requests per hour
+  perDay: createRateLimiter(50, "24 h"), // 50 requests per day
+};
+```
+
+**Video operations (more restrictive due to higher computational costs):**
+```typescript
+const limiter = {
+  perMinute: createRateLimiter(2, "60 s"), // 2 requests per minute
+  perHour: createRateLimiter(4, "60 m"), // 4 requests per hour
+  perDay: createRateLimiter(8, "24 h"), // 8 requests per day
 };
 ```
 
@@ -87,6 +99,9 @@ Built with tRPC for type-safe API calls:
 - `isolateObject`: Leverages EVF-SAM for semantic object segmentation
 - `generateTextToImage`: Text-to-image generation with Flux
 - `generateImageStream`: Streaming image-to-image transformations
+- `generateImageToVideo`: Image-to-video conversion with LTX Video and other models
+- `generateTextToVideo`: Text-to-video generation
+- `transformVideo`: Video style transfer and transformation
 
 ## How AI Features Work
 
@@ -115,6 +130,15 @@ Uses Bria's specialized background removal model:
 1. Automatic subject detection
 2. Clean edge preservation
 3. Transparent PNG output
+
+### Video Generation
+
+Multiple video generation capabilities powered by various fal.ai models:
+
+1. **Image-to-Video**: Converts static images into animated videos using LTX Video
+2. **Text-to-Video**: Generates videos directly from text prompts
+3. **Video Transformation**: Applies style transfers and effects to existing videos
+4. **Video Extension**: Extends existing videos with seamless continuation
 
 ## Performance Optimizations
 
