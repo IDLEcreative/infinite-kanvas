@@ -9,9 +9,12 @@ An infinite canvas image editor with AI transformations using fal.ai. Built with
 - Infinite canvas with pan/zoom
 - Drag & drop image upload
 - AI style transfer via Flux Kontext LoRA
-- Background removal and object isolation
+- Image-to-video and text-to-video generation
+- Video transformation and extension
+- Background removal (images and videos)
+- Object isolation with natural language
 - Real-time streaming of AI results
-- Multi-selection and image manipulation
+- Multi-selection and manipulation
 - Auto-save to IndexedDB
 - Undo/redo support
 
@@ -45,9 +48,19 @@ The application implements a three-tier rate limiting system for users without A
 
 ```typescript
 const limiter = {
-  perMinute: createRateLimiter(5, "60 s"), // 10 requests per minute
-  perHour: createRateLimiter(15, "60 m"), // 30 requests per hour
-  perDay: createRateLimiter(50, "24 h"), // 100 requests per day
+  perMinute: createRateLimiter(5, "60 s"), // 5 requests per minute
+  perHour: createRateLimiter(15, "60 m"), // 15 requests per hour
+  perDay: createRateLimiter(50, "24 h"), // 50 requests per day
+};
+```
+
+For video operations, stricter limits apply:
+
+```typescript
+const videoLimiter = {
+  perMinute: createRateLimiter(2, "60 s"), // 2 requests per minute
+  perHour: createRateLimiter(4, "60 m"), // 4 requests per hour
+  perDay: createRateLimiter(8, "24 h"), // 8 requests per day
 };
 ```
 
@@ -83,10 +96,16 @@ The application uses a combination of React state and IndexedDB for persistence:
 
 Built with tRPC for type-safe API calls:
 
+**Image Operations:**
 - `removeBackground`: Uses fal.ai's Bria background removal model
 - `isolateObject`: Leverages EVF-SAM for semantic object segmentation
-- `generateTextToImage`: Text-to-image generation with Flux
+- `generateTextToImage`: Text-to-image generation with Flux Kontext LoRA
 - `generateImageStream`: Streaming image-to-image transformations
+
+**Video Operations:**
+- `generateImageToVideo`: Convert images to videos with multiple model options (LTX Video, SeeDANCE Lite/Pro)
+- `generateTextToVideo`: Text-to-video generation with Stable Video Diffusion
+- `transformVideo`: Apply AI transformations to existing videos
 
 ## How AI Features Work
 
@@ -115,6 +134,41 @@ Uses Bria's specialized background removal model:
 1. Automatic subject detection
 2. Clean edge preservation
 3. Transparent PNG output
+
+### Video Generation
+
+Multiple video generation options powered by state-of-the-art AI models:
+
+#### Image-to-Video
+
+- **LTX Video**: Transform images into high-quality videos (up to 161 frames at 30fps)
+- **SeeDANCE Lite**: Fast image-to-video conversion (5-10 seconds)
+- **SeeDANCE Pro**: High-quality image-to-video (up to 1080p)
+- **LTX Video Multiconditioning**: Advanced video generation with fine-grained control
+
+Features:
+1. User selects an image and provides motion prompt
+2. Choose resolution (480p to 1080p depending on model)
+3. Customize duration, frame rate, and other advanced parameters
+4. Real-time progress updates during generation
+5. Final video added to canvas
+
+#### Video Extension
+
+- **LTX Video Extend**: Seamlessly extend existing videos
+- Maintains consistency with original video
+- Configurable frame conditioning and extension length
+
+#### Video-to-Video
+
+- **Video Transformation**: Apply AI transformations to existing videos
+- **Bria Video Background Removal**: Remove backgrounds from videos
+- **Multiconditioning**: Transform videos while maintaining structure
+
+#### Text-to-Video
+
+- **Stable Video Diffusion**: Generate videos from text descriptions
+- Customizable duration and motion parameters
 
 ## Performance Optimizations
 
@@ -164,12 +218,13 @@ npx lint-staged
 ### Tech Stack
 
 - **Next.js 15**: React framework with App Router
+- **React 19**: Latest React with improved performance
 - **React Konva**: Canvas rendering engine
 - **tRPC**: Type-safe API layer
 - **fal.ai SDK**: AI model integration
 - **Tailwind CSS**: Styling
-- **IndexedDB**: Client-side storage
-- **Sharp**: Server-side image processing
+- **IndexedDB (idb)**: Client-side storage
+- **Sharp**: Server-side image/video processing
 
 ## Deployment
 
